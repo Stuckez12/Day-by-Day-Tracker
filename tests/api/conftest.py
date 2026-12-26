@@ -467,6 +467,10 @@ def test_app(
     )
 
     with (
+        patch(
+            "src.app.get_configurable_application_settings",
+            return_value=ApplicationSettingsSchema(),
+        ),
         patch("src.app.backup_scheduler.s"),
         TestClient(fastapi_app, base_url="http://testserver/api/v1") as client,
     ):

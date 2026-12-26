@@ -128,6 +128,8 @@ checks:
 # Frontend
 ################################################################################
 
+fformat:
+	@cd frontend && npx eslint . --fix
 
 flint:
 	@cd frontend && npm run lint

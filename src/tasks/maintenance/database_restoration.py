@@ -9,7 +9,10 @@ from sqlalchemy_utils import database_exists, drop_database
 
 import src.core as core
 from src.core import LinkedNode
-from src.core.app_settings import get_configurable_application_settings
+from src.core.app_settings import (
+    configure_application_settings,
+    get_configurable_application_settings,
+)
 from src.core.database.restore_db import application_is_configured_to_be_restored
 from src.core.s3_storage import ObjectStorage
 from src.models import BackupModel
@@ -108,6 +111,10 @@ def database_restoration(self: Task, *args, **kwargs) -> dict:
         workflow.switch_restored_database_into_service()
 
         switched = True
+
+        configurable_settings = get_configurable_application_settings()
+        configurable_settings.RESTORE_DATABASE_TO_BACKUP_ID = None
+        configure_application_settings(configurable_settings)
 
         return DetailSchema(detail="Database restoration completed").model_dump(
             mode="json"

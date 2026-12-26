@@ -1,7 +1,8 @@
-import { ReactNode } from "react";
+import type { Key, ReactNode } from "react";
+
 import PaginatedRow from "./PaginatedRow";
 
-type Row = Record<string, any>;
+type Row = Record<string, unknown> & { id?: Key | null };
 
 interface PaginatedTableProps {
   header: ReactNode;
