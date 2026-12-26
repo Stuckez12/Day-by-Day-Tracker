@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from sqlalchemy.orm import Session
@@ -49,11 +49,13 @@ class TestApplyRangedBackupWorkflow:
             "ranker": [
                 {
                     "id": str(test_ranker.id),
+                    "created_at": "2025-01-01T12:00:00",
                     "ranking": 10,
                     "text_notes": "Applied ranged backup",
                 },
                 {
                     "id": create_ranker_uuid,
+                    "updated_at": "2025-01-02T12:00:00",
                     "personnel_id": test_ranker.personnel_id,
                     "day": date.today().strftime("%Y-%m-%d"),
                     "ranking": 3,
@@ -65,6 +67,7 @@ class TestApplyRangedBackupWorkflow:
         test_ranged_backup_workflow.apply_ranged_backup_to_database(test_session, data)
         test_session.refresh(test_ranker)
 
+        assert test_ranker.created_at == datetime(2025, 1, 1, 12)
         assert test_ranker.ranking == 10
         assert test_ranker.text_notes == "Applied ranged backup"
 
@@ -73,6 +76,7 @@ class TestApplyRangedBackupWorkflow:
             .filter(RankerModel.id == create_ranker_uuid)
             .one()
         )
+        assert created_rank.updated_at == datetime(2025, 1, 2, 12)
         assert created_rank.ranking == 3
         assert created_rank.text_notes == "Applied ranged backup w new row"
 

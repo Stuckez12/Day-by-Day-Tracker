@@ -114,7 +114,12 @@ def apply_ranged_backup_to_database(db: Session, data: dict[str, Any]) -> None:
                 continue
 
             data_ids.append(data_id)
-            id_mapping[data_id] = row
+            date_time = utcnow()
+            id_mapping[data_id] = {
+                "created_at": date_time,
+                "updated_at": date_time,
+                **row,
+            }
 
         existing_ids = {
             str(row.id)
@@ -126,28 +131,18 @@ def apply_ranged_backup_to_database(db: Session, data: dict[str, Any]) -> None:
         )
 
         for data_id in existing_ids:
-            date_time = utcnow()
             db.execute(
                 model.update()
                 .where(model.c.id == data_id)
-                .values(
-                    **id_mapping[data_id], created_at=date_time, updated_at=date_time
-                )
+                .values(id_mapping.pop(data_id))
             )
-
-            id_mapping.pop(data_id)
 
         logging.debug(
             f"Remaining {model.name} rows to add: {len(id_mapping)}/{len(table_data)}"
         )
 
-        for _, id_data in id_mapping.items():
-            date_time = utcnow()
-            db.execute(
-                model.insert().values(
-                    **id_data, created_at=date_time, updated_at=date_time
-                )
-            )
+        for id_data in id_mapping.values():
+            db.execute(model.insert().values(id_data))
 
         db.flush()
 

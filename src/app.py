@@ -23,12 +23,11 @@ from src.tasks import backup_scheduler
 
 @asynccontextmanager
 async def _lifespan(_: FastAPI) -> AsyncGenerator[None]:
-    configurable_settings = get_configurable_application_settings()
-
     with redis_lock(
         lock_name="application-startup-restoration-execution",
         timeout=app_config.DATABASE_RESTORATION_UNTIL_TIMEOUT,
     ):
+        configurable_settings = get_configurable_application_settings()
         if application_is_configured_to_be_restored(configurable_settings):
             logging.warning("Application is being restored")
 
