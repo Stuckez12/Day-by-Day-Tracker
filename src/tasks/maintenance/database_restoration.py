@@ -38,7 +38,6 @@ def database_restoration(self: Task, *args, **kwargs) -> dict:
     backup_db = next(backup_db_gen)
 
     final_backup_id = cast(UUID, configurable_settings.RESTORE_DATABASE_TO_BACKUP_ID)
-    final_backup_id = UUID("b0c37212-0bfd-492b-8716-11511b501b01")
 
     object_storage = ObjectStorage()
 

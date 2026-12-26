@@ -42,13 +42,17 @@ def mock_restore_backup(
 
 @pytest.mark.usefixtures("mock_task_db", "celery_worker", "restoration_path")
 class TestDatabaseRestorationTask:
-    def test_backup_not_found(self, mocker: MockerFixture):
-        mocker.patch.object(
+    def test_backup_not_found(
+        self, mocker: MockerFixture, test_app_settings: ApplicationSettingsSchema
+    ):
+        lookup = mocker.patch.object(
             BackupService, "get_by_backup_id", side_effect=NoResultFound
         )
 
         with pytest.raises(ValueError, match="Backup provided does not exist"):
             database_restoration.apply_async()
+
+        lookup.assert_called_once_with(test_app_settings.RESTORE_DATABASE_TO_BACKUP_ID)
 
     def test_preparation_failure_is_reraised(
         self, mocker: MockerFixture, restoration_path: Path
